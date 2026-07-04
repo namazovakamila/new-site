@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeoHand — Hand Tracking HUD</title>
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- MediaPipe загружается динамически в script.js -->
+</head>
+<body>
+
+  <!-- ═══ LOADING SCREEN ═══ -->
+  <div id="loader">
+    <div class="loader-inner">
+      <div class="loader-logo">
+        <span class="logo-neo">NEO</span><span class="logo-hand">HAND</span>
+      </div>
+      <div class="loader-bar-wrap">
+        <div class="loader-bar" id="loaderBar"></div>
+      </div>
+      <div class="loader-status" id="loaderStatus">Нажмите кнопку для старта</div>
+      <!-- Кнопка запуска — нужна для разрешения камеры браузером -->
+      <button id="startBtn" class="start-btn">▶ ЗАПУСТИТЬ</button>
+      <div class="loader-error" id="loaderError"></div>
+      <div class="loader-hint" id="loaderHint">
+        Требуется: Chrome / Edge / Firefox + разрешение камеры<br>
+        Откройте через <strong>Live Server</strong> (localhost), а не двойным кликом по файлу
+      </div>
+      <div class="loader-grid"></div>
+    </div>
+  </div>
+
+  <!-- ═══ MAIN APP ═══ -->
+  <div id="app" class="hidden">
+
+    <!-- Видео (зеркальное) -->
+    <video id="video" autoplay muted playsinline></video>
+
+    <!-- Canvas поверх видео -->
+    <canvas id="canvas"></canvas>
+
+    <!-- ═══ HUD OVERLAY ═══ -->
+    <div id="hud">
+
+      <!-- Верхняя панель -->
+      <header class="hud-header">
+        <div class="hud-logo">
+          <span class="pulse-dot"></span>
+          <span>NEOHAND <em>v2.4</em></span>
+        </div>
+        <div class="hud-stats">
+          <div class="stat-pill" id="fpsPill">
+            <span class="stat-label">FPS</span>
+            <span class="stat-value" id="fpsValue">—</span>
+          </div>
+          <div class="stat-pill" id="handsPill">
+            <span class="stat-label">РУКИ</span>
+            <span class="stat-value" id="handsValue">0</span>
+          </div>
+          <div class="stat-pill" id="camPill">
+            <span class="stat-label">КАМ</span>
+            <span class="stat-value" id="camValue">OFFLINE</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Левая боковая панель -->
+      <aside class="hud-side left">
+        <div class="side-block">
+          <div class="side-title">ЖЕСТ</div>
+          <div class="side-value" id="gestureValue">—</div>
+        </div>
+        <div class="side-block">
+          <div class="side-title">РЕЖИМ</div>
+          <div class="side-value" id="modeValue">DRAW</div>
+        </div>
+        <div class="side-block">
+          <div class="side-title">ЗАХВАТ</div>
+          <div class="side-value" id="grabValue">NONE</div>
+        </div>
+        <!-- Радар рук -->
+        <div class="radar-wrap">
+          <canvas id="radarCanvas" width="100" height="100"></canvas>
+          <div class="radar-label">ПОЗИЦИЯ</div>
+        </div>
+      </aside>
+
+      <!-- Правая боковая панель — легенда жестов -->
+      <aside class="hud-side right">
+        <div class="gesture-legend">
+          <div class="legend-title">ЖЕСТЫ</div>
+          <div class="legend-item" id="leg-open">
+            <span class="legend-icon">✋</span>
+            <span class="legend-text">Открытая ладонь</span>
+            <span class="legend-badge">РИСУНОК OFF</span>
+          </div>
+          <div class="legend-item" id="leg-fist">
+            <span class="legend-icon">✊</span>
+            <span class="legend-text">Кулак</span>
+            <span class="legend-badge">СТЕРЕТЬ</span>
+          </div>
+          <div class="legend-item" id="leg-point">
+            <span class="legend-icon">☝️</span>
+            <span class="legend-text">Указательный</span>
+            <span class="legend-badge">РИСОВАТЬ</span>
+          </div>
+          <div class="legend-item" id="leg-pinch">
+            <span class="legend-icon">🤏</span>
+            <span class="legend-text">Щепотка</span>
+            <span class="legend-badge">ЗАХВАТ</span>
+          </div>
+        </div>
+
+        <!-- Фигуры -->
+        <div class="shapes-legend">
+          <div class="legend-title">ОБЪЕКТЫ</div>
+          <div class="shape-items" id="shapeItems"></div>
+        </div>
+      </aside>
+
+      <!-- Нижняя панель -->
+      <footer class="hud-footer">
+        <div class="footer-hint">
+          <span class="key-badge">ПРОБЕЛ</span> Очистить рисунок
+          &nbsp;|&nbsp;
+          <span class="key-badge">R</span> Сбросить объекты
+          &nbsp;|&nbsp;
+          <span class="key-badge">C</span> Сменить цвет
+        </div>
+        <div class="scan-line"></div>
+      </footer>
+
+      <!-- Уголки-декораторы HUD -->
+      <div class="corner tl"></div>
+      <div class="corner tr"></div>
+      <div class="corner bl"></div>
+      <div class="corner br"></div>
+    </div><!-- /#hud -->
+
+    <!-- Всплывающие тосты -->
+    <div id="toast-container"></div>
+
+  </div><!-- /#app -->
+
+  <script src="script.js"></script>
+</body>
+</html>
